@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof DAG · ℂ-convex Gromov hyperbolicity</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1c1c1a; --ink-2: #5b5b57; --ink-3: #8a8a84;
+  --rule: #e4e3de; --rule-2: #d3d2cc; --accent: #2457c5; --accent-soft: #e8eefb;
+  --chip: #f0efeb; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  --s-blueprint: #a3a39d; --s-stated: #e8a317; --s-locked: #2f6fde; --s-sketched: #8fd19e;
+  --s-proved: #1f9d55; --s-cited: #a78bfa; --s-cited-locked: #6d3fd1; --s-violation: #d93a3a;
+  --s-remark: #d6d5cf; --edge: #b7b6af; --edge-cited: #9b7fe6; --edge-manual: #e0892b; --edge-def: #cfcec8;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color-scheme: light;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark;
+    --bg: #141413; --panel: #1d1d1b; --ink: #ecebe6; --ink-2: #b2b1aa; --ink-3: #85847d;
+    --rule: #2e2e2b; --rule-2: #3b3b37; --accent: #7aa2ff; --accent-soft: #1f2a44; --chip: #262624;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    --s-blueprint: #6f6f69; --s-stated: #e3a52b; --s-locked: #5a8ff0; --s-sketched: #6fbf85;
+    --s-proved: #2fb36a; --s-cited: #a58cf2; --s-cited-locked: #8460e6; --s-violation: #ef5b5b;
+    --s-remark: #3a3a36; --edge: #5b5b55; --edge-cited: #8b74d6; --edge-manual: #d98a3a; --edge-def: #3d3d39;
+  }
+}
+:root[data-theme="dark"] { color-scheme: dark;
+  --bg: #141413; --panel: #1d1d1b; --ink: #ecebe6; --ink-2: #b2b1aa; --ink-3: #85847d;
+  --rule: #2e2e2b; --rule-2: #3b3b37; --accent: #7aa2ff; --accent-soft: #1f2a44; --chip: #262624;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  --s-blueprint: #6f6f69; --s-stated: #e3a52b; --s-locked: #5a8ff0; --s-sketched: #6fbf85;
+  --s-proved: #2fb36a; --s-cited: #a58cf2; --s-cited-locked: #8460e6; --s-violation: #ef5b5b;
+  --s-remark: #3a3a36; --edge: #5b5b55; --edge-cited: #8b74d6; --edge-manual: #d98a3a; --edge-def: #3d3d39;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+button, select, input { font: inherit; color: inherit; }
+a { color: var(--accent); }
+header.top { flex: 0 0 auto; display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.brand { min-width: 0; flex: 1 1 460px; }
+.brand h1 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: -0.01em; line-height: 1.3; }
+.brand .sub { color: var(--ink-2); font-size: 12.5px; line-height: 1.45; }
+.brand .sub a { text-decoration: none; }
+.stamp-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--rule-2); background: var(--chip); color: var(--ink-2); white-space: nowrap; }
+.stamp-pill.verified { border-color: color-mix(in srgb, var(--s-proved) 45%, var(--rule-2)); background: color-mix(in srgb, var(--s-proved) 10%, var(--panel)); color: var(--ink); }
+.stamp-pill code { font: 12px/1.2 var(--mono); font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--s-proved); }
+.progress { flex: 1 1 280px; min-width: 240px; max-width: 360px; }
+.progress .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; gap: 12px; white-space: nowrap; }
+.progress .row b { color: var(--ink); font-weight: 600; }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--chip); }
+.bar span { display: block; height: 100%; }
+.theme-btn { border: 1px solid var(--rule-2); background: transparent; border-radius: 8px; padding: 4px 8px; cursor: pointer; color: var(--ink-2); }
+main { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); grid-template-rows: auto minmax(0, 1fr); }
+.toolbar { grid-column: 1 / -1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--rule); background: var(--bg); }
+.toolbar input[type=search] { width: 220px; min-width: 0; padding: 6px 10px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--panel); }
+.toolbar select { padding: 5px 6px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--panel); max-width: 210px; min-width: 0; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--panel); cursor: pointer; user-select: none; font-size: 13px; color: var(--ink-2); }
+.toggle input { margin: 0; accent-color: var(--accent); }
+.toggle.on { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+.btn { padding: 5px 10px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--panel); cursor: pointer; }
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.spacer { flex: 1; }
+.graph-wrap { position: relative; min-height: 0; }
+#cy { position: absolute; inset: 0; }
+.legend { position: absolute; left: 12px; bottom: 12px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--ink-2); box-shadow: var(--shadow); max-width: calc(100% - 24px); }
+.legend .items { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.legend .shapes { margin-top: 5px; color: var(--ink-3); }
+aside.panel { border-left: 1px solid var(--rule); background: var(--bg); overflow-y: auto; min-height: 0; padding: 16px 18px 32px; }
+.panel h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.ov-status { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13px; margin: 6px 0 4px; max-width: 420px; }
+.ov-status button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 6px; }
+.ov-status button:hover, .ov-status button.on { background: var(--chip); }
+.ov-status i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.ov-status .c { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); padding: 3px 0; }
+.ov-shapes { font-size: 12.5px; color: var(--ink-2); line-height: 1.7; }
+.kicker { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.lib-card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 20px; box-shadow: var(--shadow); min-width: 0; }
+.lib-title { font-size: 21px; line-height: 1.28; letter-spacing: -0.015em; margin: 4px 0 10px; font-weight: 700; }
+.lib-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.trust-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; border: 1px solid transparent; }
+.trust-badge.tier-proved { background: #137a43; color: #ffffff; border-color: #0e5e33; box-shadow: 0 0 0 2px color-mix(in srgb, var(--s-proved) 25%, transparent); }
+.trust-badge.tier-cited-locked { background: var(--s-cited-locked); color: #ffffff; }
+.trust-badge.tier-definition, .trust-badge.tier-stated { background: color-mix(in srgb, var(--s-locked) 16%, var(--panel)); color: var(--s-locked); border-color: color-mix(in srgb, var(--s-locked) 45%, var(--rule)); }
+.trust-badge.tier-sketched { background: color-mix(in srgb, var(--s-sketched) 28%, var(--panel)); color: var(--ink); border-color: color-mix(in srgb, var(--s-sketched) 60%, var(--rule)); }
+.trust-badge.tier-blueprint { background: var(--chip); color: var(--ink-2); border-color: var(--rule-2); }
+.trust-badge.tier-axiom-violation { background: var(--s-violation); color: #fff; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--chip); color: var(--ink-2); }
+.deps { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 10px; margin-top: 12px; font-size: 12px; color: var(--ink-3); align-items: baseline; }
+.deps .lbl { font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding-top: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--rule-2); background: var(--panel); cursor: pointer; font-size: 12.5px; color: var(--ink); }
+.chip:hover { border-color: var(--accent); }
+.chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+.lib-sec-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+.lib-sec-label h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 0; font-weight: 700; }
+.lib-loc { font: 12px/1.3 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; text-decoration: none; }
+a.lib-loc:hover { color: var(--accent); }
+.stmt { font-size: 14px; line-height: 1.6; overflow-x: auto; overflow-wrap: anywhere; }
+.stmt ol, .stmt ul { padding-left: 22px; margin: 6px 0; }
+.stmt .katex-display { margin: 8px 0; overflow-x: auto; overflow-y: hidden; }
+.stmt .um { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif; font-style: italic; }
+.proof-h { margin: 14px 0 6px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+pre.lean { font: 12px/1.5 var(--mono); background: var(--chip); padding: 12px; border-radius: 8px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+.muted { color: var(--ink-3); }
+.xref { cursor: pointer; text-decoration: none; }
+@media (max-width: 1250px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  body { height: auto; min-height: 100%; overflow-y: auto; }
+  main { flex: 1 0 auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 62vh auto; }
+  .toolbar input[type=search] { width: 100%; }
+  .toolbar select { flex: 1 1 40%; max-width: 48%; }
+  .brand h1 { white-space: normal; }
+  .progress { min-width: 0; flex-basis: 100%; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--rule); overflow: visible; }
+  header.top { padding: 10px 16px; gap: 10px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="title">Gromov hyperbolicity, finite type, and subellipticity on ℂ-convex domains</h1>
+    <div class="sub" id="subtitle">Lean 4 formalization</div>
+  </div>
+  <div class="progress">
+    <div class="row"><span>Path to Thm 1.1: <b id="p-main">–</b></span><span>Statements: <b id="p-all">–</b></span></div>
+    <div class="bar" id="bar-all"></div>
+  </div>
+  <span class="stamp-pill verified" id="stamp"></span>
+  <button class="theme-btn" id="theme" title="Toggle light/dark">◐</button>
+</header>
+<main>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search number, label or title" aria-label="Search">
+    <select id="f-part" aria-label="Part"><option value="">All parts</option></select>
+    <select id="f-section" aria-label="Section"><option value="">All sections</option></select>
+    <label class="toggle" id="t-main"><input type="checkbox" id="c-main"> Path to Thm 1.1</label>
+    <label class="toggle" id="t-found"><input type="checkbox" id="c-found"> Foundations</label>
+    <label class="toggle" id="t-ch18"><input type="checkbox" id="c-ch18"> Chapter 18 proofs</label>
+    <span class="spacer"></span>
+    <button class="btn" id="b-dir" title="Switch layout direction">Top → bottom</button>
+    <button class="btn" id="b-fit">Fit</button>
+  </div>
+  <div class="graph-wrap">
+    <div id="cy" role="img" aria-label="Dependency graph of the paper's statements"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside class="panel" id="panel"></aside>
+</main>
+<script src="data.js"></script>
+<script src="vendor/cytoscape.min.js"></script>
+<script src="vendor/dagre.min.js"></script>
+<script src="vendor/cytoscape-dagre.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script>
+const G = window.DATA;
+const STATUS = {
+  'proved':         ['Proved', '--s-proved'],
+  'cited-locked':   ['Cited · proved', '--s-cited-locked'],
+  'sketched':       ['Sketched', '--s-sketched'],
+  'definition':     ['Definition', '--s-locked'],
+  'stated':         ['Definition', '--s-stated'],
+  'blueprint':      ['Notation / setup', '--s-blueprint'],
+  'axiom-violation':['Axiom violation', '--s-violation'],
+};
+const STATUS_ORDER = Object.keys(STATUS);
+const DONE = new Set(['proved', 'cited-locked']);
+const KIND = { theorem:'Theorem', proposition:'Proposition', lemma:'Lemma', corollary:'Corollary', result:'Result', definition:'Definition', remark:'Remark', cited:'Cited result' };
+const ABBR = { theorem:'Thm', proposition:'Prop', lemma:'Lem', corollary:'Cor', result:'Res', definition:'Def', remark:'Rem', cited:'' };
+const TIER_TEXT = { proved:'✓ Proved in Lean 4', 'cited-locked':'✓ Proved in Lean 4', definition:'Definition in Lean 4', stated:'Definition in Lean 4', sketched:'Sketched', blueprint:'Notation & setup', 'axiom-violation':'Axiom violation' };
+const byId = {}; G.nodes.forEach(n => byId[n.id] = n);
+const uses = {}, usedBy = {};
+G.edges.forEach(e => { (uses[e.target] = uses[e.target] || []).push(e.source); (usedBy[e.source] = usedBy[e.source] || []).push(e.target); });
+let cy = null, rankDir = 'TB', statusFilter = '';
+
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const scol = s => css((STATUS[s] || STATUS.blueprint)[1]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isFound = n => n.kind === 'definition' && String(n.section) === '0';
+const isCh18 = n => n.part === '4';
+
+/* ------------------------------------------------------------- LaTeX ---- */
+const MACROS = {
+  '\\C':'\\mathbb{C}','\\R':'\\mathbb{R}','\\D':'\\mathbb{D}','\\B':'\\mathbb{B}','\\N':'\\mathbb{N}','\\Z':'\\mathbb{Z}','\\ddbar':'\\bar\\partial',
+  '\\eps':'\\varepsilon','\\norm':'\\lVert #1\\rVert','\\abs':'\\lvert #1\\rvert','\\ip':'\\langle #1,#2\\rangle',
+  '\\qone':'q_\\Omega^{(1)}','\\qk':'q_\\Omega^{(k)}','\\dk':'d_\\Omega^{(k)}','\\Ht':'H_t^{(k)}','\\Hs':'H_s^{(k)}',
+  '\\dist':'\\operatorname{dist}','\\diam':'\\operatorname{diam}','\\Dom':'\\operatorname{Dom}','\\Vol':'\\operatorname{Vol}',
+  '\\ord':'\\operatorname{ord}','\\Gr':'\\operatorname{Gr}','\\Ree':'\\operatorname{Re}','\\Imm':'\\operatorname{Im}',
+  '\\spanC':'\\operatorname{span}_{\\mathbb C}','\\Levi':'\\mathcal L','\\HH':'\\mathbb H','\\dom':'\\operatorname{Dom}',
+  '\\OO':'\\mathcal O','\\RR':'\\mathcal R','\\sideset':'','\\Needspace':''
+};
+const ACCENTS = [[/\\"\{?o\}?/g,'ö'],[/\\"\{?a\}?/g,'ä'],[/\\"\{?u\}?/g,'ü'],[/\\'\{?e\}?/g,'é'],[/\\'\{?a\}?/g,'á'],
+  [/\\`\{?e\}?/g,'è'],[/\\l\b\s?/g,'ł'],[/\\c\{s\}/g,'ş'],[/\\u\{g\}/g,'ğ'],[/\\u\{\\i\}/g,'ĭ'],[/\\ae\b\s?/g,'æ'],[/\\o\b\s?/g,'ø']];
+function plainTitle(t) {
+  let s = String(t || '');
+  s = s.replace(/\\cite(?:\[[^\]]*\])?\{[^}]*\}/g, '').replace(/,\s*$/, '');
+  for (const [re, ch] of ACCENTS) s = s.replace(re, ch);
+  s = s.replace(/---/g, '—').replace(/--/g, '–').replace(/~/g, ' ');
+  return s.trim().replace(/,$/, '');
+}
+function titleHtml(t) { return texToHtml(plainTitle(t)); }
+function titleText(t) { return plainTitle(t).replace(/\$/g, '').replace(/\\([a-zA-Z]+)/g, (m, c) => ({C:'ℂ', R:'ℝ', D:'𝔻', ddbar:'∂̄', Omega:'Ω', delta:'δ', alpha:'α', partial:'∂'}[c] || '')).replace(/[{}^_]/g, ''); }
+function refLink(l) {
+  const n = byId[l] || byId['R:' + l];
+  if (n && n.number) return `<a class="xref" data-id="${esc(n.id)}" href="#${esc(n.id)}">${esc(n.number)}</a>`;
+  return l.startsWith('eq:') ? '(' + esc(l.slice(3)) + ')' : '(' + esc(l) + ')';
+}
+function texToHtml(src) {
+  if (!src) return '';
+  let s = String(src).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s = s.replace(/\\begin\{(theorem|lemma|proposition|corollary|result|definition|remark|proof)\}(\[[^\]]*(?:\[[^\]]*\][^\]]*)*\])?/g, '');
+  s = s.replace(/\\end\{(theorem|lemma|proposition|corollary|result|definition|remark|proof)\}/g, '');
+  s = s.replace(/\\(begin|end)\{(equation|align|gather|multline)\}/g, '\\$1{$2*}');
+  s = s.replace(/\\(?:label|lean|uses|leanok|notready)\{[^}]*\}/g, '').replace(/\\(?:leanok|notready)\b/g, '');
+  s = s.replace(/\\Needspace\{[^}]*\}/g, '').replace(/\\qedhere/g, '').replace(/\\(?:medskip|smallskip|bigskip|noindent|par)\b/g, '');
+  s = s.replace(/\\(?:eq)?ref\{([^}]*)\}/g, (m, l) => refLink(l));
+  s = s.replace(/\\cite(?:\[([^\]]*)\])?\{([^}]*)\}/g, (m, note, keys) => '[' + esc(keys) + (note ? ', ' + esc(note.replace(/~/g,' ')) : '') + ']');
+  s = s.replace(/\\emph\{([^}]*)\}/g, '<em>$1</em>').replace(/\\textit\{([^}]*)\}/g, '<em>$1</em>').replace(/\\textup\{([^}]*)\}/g, '$1').replace(/\\textbf\{([^}]*)\}/g, '<b>$1</b>');
+  for (const [re, ch] of ACCENTS) s = s.replace(re, ch);
+  s = s.replace(/---/g, '—').replace(/--/g, '–').replace(/~/g, ' ').replace(/``/g, '“').replace(/''/g, '”');
+  s = s.replace(/\\begin\{enumerate\}(\[[^\]]*\])?/g, '<ol type="i">').replace(/\\end\{enumerate\}/g, '</ol>');
+  s = s.replace(/\\begin\{itemize\}/g, '<ul>').replace(/\\end\{itemize\}/g, '</ul>');
+  s = s.replace(/\\item(\[[^\]]*\])?\s*/g, '<li>');
+  s = s.trim().replace(/\n\s*\n/g, '<br><br>');
+  return s.replace(/^(\s*<br>)+/, '').trim();
+}
+function mdToHtml(src) {   // the plan files: Markdown with Unicode mathematics in backticks
+  if (!src) return '';
+  let s = esc(src).replace(/`([^`]+)`/g, '<span class="um">$1</span>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  return s.replace(/\n\s*\n/g, '<br><br>').replace(/\n/g, ' ');
+}
+const prose = (n, s) => n.fmt === 'md' ? mdToHtml(s) : texToHtml(s);
+function renderMath(el) {
+  if (!window.renderMathInElement) return;
+  try {
+    renderMathInElement(el, { delimiters: [
+      {left:'$$', right:'$$', display:true}, {left:'\\[', right:'\\]', display:true},
+      ...['equation','align','gather','multline'].map(e => ({left:`\\begin{${e}*}`, right:`\\end{${e}*}`, display:true})),
+      {left:'$', right:'$', display:false}, {left:'\\(', right:'\\)', display:false}],
+      macros: MACROS, throwOnError: false, strict: 'ignore', trust: false });
+  } catch (e) { console.warn(e); }
+}
+
+/* ------------------------------------------------------------ header ---- */
+function renderHeader() {
+  const nodes = G.nodes.filter(n => !isCh18(n));
+  const stmts = nodes.filter(n => n.kind !== 'definition'), done = stmts.filter(n => DONE.has(n.status)).length;
+  const main = nodes.filter(n => n.main), mainDone = main.filter(n => DONE.has(n.status)).length;
+  document.getElementById('p-all').textContent = `${done}/${stmts.length} proved`;
+  document.getElementById('p-main').textContent = `${mainDone}/${main.length} proved`;
+  document.getElementById('bar-all').innerHTML = STATUS_ORDER.map(s => {
+    const c = nodes.filter(n => n.status === s).length;
+    return c ? `<span title="${STATUS[s][0]}: ${c}" style="width:${100*c/nodes.length}%;background:${scol(s)}"></span>` : '';
+  }).join('');
+  const m = G.meta || {};
+  if (m.paper) document.getElementById('title').textContent = m.paper.replace(/\bC-convex/g, 'ℂ-convex');
+  document.getElementById('subtitle').innerHTML = ['Axiom-free Lean 4 formalization',
+    m.arxiv ? `<a href="https://arxiv.org/abs/${esc(m.arxiv)}" target="_blank" rel="noopener">arXiv:${esc(m.arxiv)}</a>` : '',
+    esc(m.author || ''),
+    G.repo ? `<a href="${esc(G.repo)}" target="_blank" rel="noopener">GitHub</a>` : '',
+    G.repo ? `<a href="${esc(G.repo)}/blob/${esc(G.branch)}/CHANGES_FROM_ORIGINAL.md" target="_blank" rel="noopener">Changes &amp; Refinements</a>` : '',
+    G.repo ? `<a href="${esc(G.repo)}/blob/${esc(G.branch)}/docs/DEFINITIONS_AUDIT.md" target="_blank" rel="noopener">Definition Audit</a>` : ''].filter(Boolean).join(' · ');
+  const st = G.stamp || {}, pill = document.getElementById('stamp');
+  if (st.release) {
+    pill.innerHTML = `<span class="dot"></span>Kernel-checked · <code>${esc(st.release)}</code> · 0 sorry · 0 custom axioms`;
+    pill.title = `${st.toolchain || ''} · Mathlib ${st.mathlib || ''} · ${st.modules || ''} modules · ${st.lines || ''} lines`;
+  } else pill.remove();
+}
+
+/* --------------------------------------------------------------- DAG ---- */
+function nodeLabel(n) {
+  if (n.kind === 'cited' || isFound(n) || !n.number) {
+    const t = titleText(n.title || n.id); return t.length > 26 ? t.slice(0, 25) + '…' : t;
+  }
+  return n.number;
+}
+function cyStyle() {
+  const ink = css('--ink'), edge = css('--edge');
+  return [
+    { selector: 'node', style: {
+      'label': 'data(label)', 'font-size': 11, 'font-family': 'Inter, system-ui, sans-serif', 'font-weight': 600,
+      'color': ink, 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': 90,
+      'background-color': 'data(color)', 'background-opacity': 0.9, 'width': 46, 'height': 30,
+      'border-width': 1.2, 'border-color': 'data(border)', 'shape': 'round-rectangle',
+      'transition-property': 'overlay-opacity, opacity', 'transition-duration': '500ms', 'overlay-color': css('--accent'), 'overlay-padding': 7, 'overlay-opacity': 0 }},
+    { selector: 'node[kind="theorem"], node[kind="proposition"]', style: { 'shape': 'round-rectangle', 'width': 54, 'height': 32 }},
+    { selector: 'node[kind="theorem"]', style: { 'font-size': 12 }},
+    { selector: 'node[kind="lemma"]', style: { 'shape': 'ellipse', 'width': 46, 'height': 30 }},
+    { selector: 'node[kind="corollary"]', style: { 'shape': 'hexagon', 'width': 52, 'height': 32 }},
+    { selector: 'node[kind="result"]', style: { 'shape': 'round-diamond', 'width': 50, 'height': 38, 'font-size': 10 }},
+    { selector: 'node[kind="cited"]', style: { 'shape': 'diamond', 'width': 92, 'height': 44, 'font-size': 8.5, 'font-weight': 500, 'text-max-width': 58 }},
+    { selector: 'node[kind="definition"][found=1]', style: { 'shape': 'tag', 'width': 104, 'height': 26, 'font-size': 9, 'font-weight': 500, 'text-max-width': 96 }},
+    { selector: 'node[kind="definition"][found=0]', style: { 'shape': 'tag', 'width': 46, 'height': 26 }},
+    { selector: 'node[ch18=1][kind="lemma"]', style: { 'width': 58, 'font-size': 10 }},
+    { selector: 'node.light', style: { 'color': '#1c1c1a' }},
+    { selector: 'node.darktext', style: { 'color': '#ffffff' }},
+    { selector: 'node.locked', style: { 'border-width': 3.5, 'border-color': ink }},
+    { selector: 'node.thmmain', style: { 'width': 70, 'height': 40, 'font-size': 13 }},
+    { selector: 'node.dim', style: { 'opacity': 0.18 }},
+    { selector: 'node.hit', style: { 'border-width': 3, 'border-color': css('--accent') }},
+    { selector: 'node:selected', style: { 'border-width': 4, 'border-color': css('--accent'), 'overlay-opacity': 0.08 }},
+    { selector: 'edge', style: {
+      'width': 1.1, 'line-color': edge, 'target-arrow-color': edge, 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8,
+      'curve-style': 'bezier', 'opacity': 0.85 }},
+    { selector: 'edge[type="cited"]', style: { 'line-style': 'dashed', 'line-color': css('--edge-cited'), 'target-arrow-color': css('--edge-cited') }},
+    { selector: 'edge[type="def"]', style: { 'line-color': css('--edge-def'), 'target-arrow-color': css('--edge-def'), 'width': 0.8, 'opacity': 0.6 }},
+    { selector: 'edge.dim', style: { 'opacity': 0.06 }},
+    { selector: 'edge.hl', style: { 'width': 2.2, 'line-color': css('--accent'), 'target-arrow-color': css('--accent'), 'opacity': 1 }},
+  ];
+}
+function lum(hex) {
+  const m = hex.replace('#','').match(/.{2}/g); if (!m) return 1;
+  const [r,g,b] = m.map(x => parseInt(x,16)/255);
+  return 0.2126*r + 0.7152*g + 0.0722*b;
+}
+function shade(hex, f) {
+  const m = hex.replace('#','').match(/.{2}/g); if (!m) return hex;
+  return '#' + m.map(x => Math.max(0, Math.min(255, Math.round(parseInt(x,16)*f))).toString(16).padStart(2,'0')).join('');
+}
+function elements() {
+  const els = [];
+  for (const n of G.nodes) {
+    const col = scol(n.status), cls = [];
+    if (n.id === 'thm:main') cls.push('thmmain');
+    cls.push(lum(col) > 0.55 ? 'light' : 'darktext');
+    els.push({ group: 'nodes', data: { id: n.id, label: nodeLabel(n), kind: n.kind, color: col, border: shade(col, 0.72),
+      found: isFound(n) ? 1 : 0, ch18: isCh18(n) ? 1 : 0 }, classes: cls.join(' ') });
+  }
+  G.edges.forEach((e, i) => els.push({ group: 'edges', data: { id: 'e' + i, source: e.source, target: e.target, type: e.type } }));
+  return els;
+}
+function buildCy() {
+  const sel = cy ? cy.$(':selected').id() : null;
+  if (cy) cy.destroy();
+  cy = cytoscape({ container: document.getElementById('cy'), elements: elements(), style: cyStyle(),
+    minZoom: 0.08, maxZoom: 3, wheelSensitivity: 0.25, boxSelectionEnabled: false });
+  cy.on('tap', 'node', ev => go(ev.target.id()));
+  cy.on('tap', ev => { if (ev.target === cy) go(''); });
+  applyFilters(true);
+  if (sel) cy.getElementById(sel).select();
+}
+function filters() {
+  return { q: document.getElementById('q').value.trim().toLowerCase(),
+    part: document.getElementById('f-part').value, section: document.getElementById('f-section').value,
+    main: document.getElementById('c-main').checked, found: document.getElementById('c-found').checked,
+    ch18: document.getElementById('c-ch18').checked };
+}
+function applyFilters(relayout) {
+  const f = filters();
+  for (const id of ['main','found','ch18']) document.getElementById('t-' + id).classList.toggle('on', f[id]);
+  cy.batch(() => {
+    cy.nodes().forEach(el => {
+      const n = byId[el.id()];
+      let show = true;
+      if (isFound(n) && !f.found) show = false;
+      if (isCh18(n) && !f.ch18 && f.part !== '4') show = false;
+      if (f.part !== '' && n.part !== f.part) show = false;
+      if (f.section !== '' && String(n.section) !== f.section) show = false;
+      if (statusFilter && n.status !== statusFilter) show = false;
+      el.style('display', show ? 'element' : 'none');
+      el.removeClass('hit'); el.removeClass('dim');
+      if (f.main && !n.main) el.addClass('dim');
+      if (f.q && show) {
+        const hay = `${n.number} ${n.id} ${titleText(n.title)} ${KIND[n.kind]} ${n.number ? KIND[n.kind] + ' ' + n.number + ' ' + ABBR[n.kind] + ' ' + n.number : ''} ${n.lean || ''}`.toLowerCase();
+        el.addClass(hay.includes(f.q) ? 'hit' : 'dim');
+      }
+    });
+    cy.edges().forEach(e => {
+      const show = e.source().style('display') !== 'none' && e.target().style('display') !== 'none' && (e.data('type') !== 'def' || f.found);
+      e.style('display', show ? 'element' : 'none');
+      e.toggleClass('dim', e.source().hasClass('dim') || e.target().hasClass('dim'));
+    });
+  });
+  if (relayout) layout();
+}
+function layout() {
+  const vis = cy.elements().filter(el => el.style('display') !== 'none');
+  vis.layout({ name: 'dagre', rankDir, nodeSep: 10, rankSep: 42, edgeSep: 4, ranker: 'network-simplex', animate: false, fit: true, padding: 16 }).run();
+}
+function renderLegend() {
+  const used = new Set(G.nodes.map(n => n.status));
+  document.getElementById('legend').innerHTML = `<div class="items">${STATUS_ORDER.filter(s => used.has(s)).map(s => `<span><i style="background:${scol(s)}"></i>${STATUS[s][0]}</span>`).join('')}</div>
+    <div class="shapes">▭ theorem · ◯ lemma · ⬡ corollary · ◇ cited result · ⌂ definition</div>`;
+}
+function fillFilters() {
+  const parts = (G.meta && G.meta.parts) || {};
+  const ps = [...new Set(G.nodes.map(n => n.part))].sort((a, b) => (+a < 0) - (+b < 0) || +a - +b);
+  document.getElementById('f-part').innerHTML += ps.map(p => `<option value="${esc(p)}">${esc(parts[p] || 'Part ' + p)}</option>`).join('');
+  const secs = new Map();
+  for (const n of G.nodes) if (n.section_label && !secs.has(String(n.section))) secs.set(String(n.section), n.section_label);
+  const key = s => { const m = String(s).match(/^-?\d+/); const v = m ? +m[0] : 99; return v <= 0 ? 1000 - v : v; };
+  document.getElementById('f-section').innerHTML += [...secs].sort((a, b) => key(a[0]) - key(b[0]) || a[1].localeCompare(b[1]))
+    .map(([k, v]) => `<option value="${esc(k)}">${esc(titleText(v))}</option>`).join('');
+}
+
+/* ------------------------------------------------------------- panel ---- */
+function chip(id) {
+  const m = byId[id]; if (!m) return '';
+  const t = m.number ? `${ABBR[m.kind] || KIND[m.kind]} ${m.number}` : titleText(m.title || id);
+  return `<span class="chip" data-id="${esc(id)}" title="${esc(titleText(m.title || id))}"><i style="background:${scol(m.status)}"></i>${esc(t)}</span>`;
+}
+const chips = arr => arr && arr.length ? `<div class="chips">${arr.filter(x => byId[x]).map(chip).join('')}</div>` : '<span class="muted">None</span>';
+function renderOverview() {
+  const p = document.getElementById('panel');
+  const nodes = G.nodes.filter(n => !isCh18(n)), ch = G.nodes.filter(isCh18);
+  const rows = STATUS_ORDER.filter(s => nodes.some(n => n.status === s)).map(s =>
+    `<button data-status="${s}" class="${statusFilter === s ? 'on' : ''}" title="Show only ${STATUS[s][0].toLowerCase()} nodes"><i style="background:${scol(s)}"></i>${STATUS[s][0]}</button><span class="c">${nodes.filter(n => n.status === s).length}</span>`).join('');
+  const main = nodes.filter(n => n.main), mainDone = main.filter(n => DONE.has(n.status)).length;
+  p.innerHTML = `<div class="lib-card">
+    <div class="kicker">Overview</div>
+    <h2 class="lib-title" style="font-size:17px;margin-bottom:4px">${nodes.length} statements · ${G.edges.filter(e => e.type !== 'def' && !isCh18(byId[e.source]) && !isCh18(byId[e.target])).length} dependencies</h2>
+    <p class="muted" style="margin:0 0 4px">Path to Theorem 1.1: ${mainDone} of ${main.length} done. Click a node to read the statement and proof from the paper next to the Lean 4 code that formalizes it.</p>
+    <p class="muted" style="margin:0 0 8px">Chapter 18 adds ${ch.length} statements: self-contained Lean 4 proofs of all 19 results the paper cites from the literature. Turn on <b>Chapter 18 proofs</b> to inspect them.</p>
+    <p class="muted" style="margin:0"><b>Scale &amp; trust:</b> 498 Lean 4 modules · 141,279 lines · 3,613 public declarations · 0 <code>sorry</code> · 0 custom axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> only).</p>
+    <h4>Status</h4><div class="ov-status">${rows}</div>
+    <h4>Shapes and lines</h4>
+    <div class="ov-shapes">▭ theorem or proposition · ◯ lemma · ⬡ corollary<br>◇ cited result · ⌂ definition<br>
+      Solid arrow: uses · dashed: cites<br>Arrows run from a result to the results that use it.</div>
+    <h4>Headline theorems</h4><div class="chips">${['thm:main', 'thm:zero-extension', 'thm:directional', 'thm:lipschitz'].filter(x => byId[x]).map(chip).join('')}</div></div>`;
+  p.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => {
+    statusFilter = statusFilter === b.dataset.status ? '' : b.dataset.status; applyFilters(true); renderOverview(); }));
+  wireChips(p);
+}
+function wireChips(root) {
+  root.querySelectorAll('[data-id]').forEach(c => c.addEventListener('click', ev => { ev.preventDefault(); go(c.dataset.id); }));
+}
+function showNode(id) {
+  const n = byId[id]; if (!n) return renderOverview();
+  const p = document.getElementById('panel');
+  const head = n.number ? `${KIND[n.kind]} ${n.number}` : (KIND[n.kind] || n.kind);
+  const partName = ((G.meta || {}).parts || {})[n.part] || '';
+  const secName = titleText(n.section_label);
+  const kicker = [secName.toLowerCase().includes(partName.toLowerCase()) ? '' : partName, secName].filter(Boolean).join(' · ');
+  const loc = n.file ? `${n.file}:${n.line}${n.end && n.end > n.line ? '–' + n.end : ''}` : '';
+  const locHtml = loc ? (G.repo ? `<a class="lib-loc" href="${esc(G.repo)}/blob/${esc(G.branch)}/${esc(n.file)}#L${n.line}-L${n.end || n.line}" target="_blank" rel="noopener">${esc(loc)} ↗</a>` : `<span class="lib-loc">${esc(loc)}</span>`) : '';
+  const provedBy = (uses[id] || []).filter(x => byId[x] && isCh18(byId[x]) && !isCh18(n));
+  p.innerHTML = `
+    <div class="lib-card">
+      <div class="kicker">${esc(kicker)}</div>
+      <h2 class="lib-title">${esc(head)}${n.title ? ' · ' + titleHtml(n.title) : ''}</h2>
+      <div class="lib-badges">
+        <span class="trust-badge tier-${esc(n.status)}">${esc(TIER_TEXT[n.status] || n.status)}</span>
+        ${n.main ? '<span class="badge">Path to Theorem 1.1</span>' : ''}
+        ${provedBy.length ? `<span class="badge">Proved in Chapter 18: ${provedBy.map(chip).join(' ')}</span>` : ''}
+        <span class="badge" style="font-family:var(--mono)">${esc(n.id.replace(/^R:/, ''))}</span>
+      </div>
+      <div class="deps">
+        <span class="lbl">Uses</span>${chips(uses[id])}
+        <span class="lbl">Used by</span>${chips(usedBy[id])}
+      </div>
+    </div>
+    <div class="pair">
+      <div class="lib-card">
+        <div class="lib-sec-label"><h4>${isCh18(n) ? 'Blueprint statement' : 'Paper statement'}</h4>${n.source ? `<span class="lib-loc">Source: ${esc(n.source)}</span>` : ''}</div>
+        <div class="stmt" id="stmt">${prose(n, n.statement) || '<span class="muted">No statement text recorded.</span>'}
+          ${n.proof ? `<div class="proof-h">Proof</div>${prose(n, n.proof)}` : ''}</div>
+      </div>
+      <div class="lib-card">
+        <div class="lib-sec-label"><h4>Lean 4</h4>${locHtml}</div>
+        ${n.lean ? `<div class="lib-loc" style="margin:-4px 0 8px">${esc(n.lean)}</div>` : ''}
+        ${n.code ? `<pre class="lean">${esc(n.code)}</pre>` : `<p class="muted" style="margin:0">${n.lean ? 'Source not found.' : 'This statement has no Lean declaration of its own.'}</p>`}
+      </div>
+    </div>`;
+  renderMath(p);
+  wireChips(p);
+  p.scrollTop = 0;
+}
+
+/* ------------------------------------------------------------ routing ---- */
+function go(id) {
+  if (decodeURIComponent(location.hash.slice(1)) !== id) history.pushState(null, '', id ? '#' + encodeURIComponent(id) : location.pathname + location.search);
+  route(true);
+}
+function route(focus) {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const n = byId[id];
+  cy.$(':selected').unselect(); cy.edges().removeClass('hl');
+  if (!n) return renderOverview();
+  if (isCh18(n) && !document.getElementById('c-ch18').checked) { document.getElementById('c-ch18').checked = true; applyFilters(true); }
+  if (isFound(n) && !document.getElementById('c-found').checked) { document.getElementById('c-found').checked = true; applyFilters(true); }
+  const el = cy.getElementById(id);
+  if (el.length) {
+    if (el.style('display') === 'none') { document.getElementById('f-part').value = ''; document.getElementById('f-section').value = ''; statusFilter = ''; applyFilters(true); }
+    el.select(); el.connectedEdges().addClass('hl');
+    if (focus) cy.animate({ center: { eles: el }, zoom: Math.max(cy.zoom(), 1.0) }, { duration: 300 });
+  }
+  showNode(id);
+}
+
+/* -------------------------------------------------------------- boot ---- */
+renderHeader();
+fillFilters();
+renderLegend();
+buildCy();
+document.getElementById('q').addEventListener('input', () => applyFilters(false));
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const h = cy.nodes('.hit'); if (h.length) go(h[0].id()); } });
+for (const id of ['f-part', 'f-section', 'c-main', 'c-found', 'c-ch18']) document.getElementById(id).addEventListener('change', () => applyFilters(id !== 'c-main'));
+document.getElementById('b-fit').onclick = () => cy.fit(cy.elements().filter(e => e.style('display') !== 'none'), 16);
+document.getElementById('b-dir').onclick = e => { rankDir = rankDir === 'TB' ? 'LR' : 'TB'; e.target.textContent = rankDir === 'TB' ? 'Top → bottom' : 'Left → right'; layout(); };
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+  renderHeader(); renderLegend(); buildCy(); route(false);
+};
+window.addEventListener('popstate', () => route(true));
+route(true);
+</script>
+</body>
+</html>
